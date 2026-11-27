@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusVoice — Student Issue &amp; Feedback Platform</title>
+  <style>
+    :root {
+      --brand-50: #eef2ff;
+      --brand-100: #e0e7ff;
+      --brand-200: #c7d2fe;
+      --brand-500: #6366f1;
+      --brand-600: #4f46e5;
+      --brand-700: #4338ca;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --emerald-50: #ecfdf5;
+      --emerald-200: #a7f3d0;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-600: #d97706;
+      --amber-800: #92400e;
+      --blue-50: #eff6ff;
+      --blue-200: #bfdbfe;
+      --blue-700: #1d4ed8;
+      --rose-50: #fff1f2;
+      --rose-200: #fecdd3;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .topbar-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--brand-600); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+    .brand span { color: var(--brand-600); }
+    .brand-sub { display: none; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-400); margin-top: -2px; }
+
+    .nav-desktop { display: none; align-items: center; gap: 4px; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      color: var(--slate-600); transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--slate-100); color: var(--slate-900); }
+    .nav-btn.active { background: var(--brand-50); color: var(--brand-700); }
+
+    .user-area { display: flex; align-items: center; gap: 8px; }
+    .user-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--slate-100); padding: 5px 10px 5px 6px; border-radius: 12px;
+    }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--brand-600); color: #fff; font-size: 11px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .user-meta { display: none; text-align: left; line-height: 1.15; }
+    .user-name { font-size: 12px; font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-role { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--brand-600); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--slate-200); background: #fff;
+      font-size: 12px; font-weight: 600; color: var(--slate-600); transition: 0.15s;
+    }
+    .btn-outline:hover { background: var(--slate-50); color: var(--slate-900); }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px;
+      background: var(--brand-600); color: #fff; font-size: 14px; font-weight: 600;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25); transition: 0.15s;
+    }
+    .btn-primary:hover { background: var(--brand-700); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Role Quick Banner */
+    .demo-banner {
+      background: var(--amber-50); border-bottom: 1px solid var(--amber-200);
+      font-size: 12px; color: var(--amber-800); padding: 8px 16px;
+    }
+    .demo-banner-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .chip-btn {
+      padding: 3px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: #fef3c7; color: var(--amber-800);
+    }
+    .chip-btn.active { background: var(--amber-800); color: #fff; }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--slate-200);
+      display: grid; height: 62px;
+    }
+    .bottom-nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 600; color: var(--slate-500);
+    }
+    .bottom-nav-btn.active { color: var(--brand-600); }
+
+    /* Main Layout */
+    main { padding: 20px 0 84px; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 18px;
+      padding: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .issue-card { transition: border-color 0.15s, box-shadow 0.15s; cursor: pointer; }
+    .issue-card:hover { border-color: var(--brand-200); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--brand-600), #3730a3);
+      color: #fff; border-radius: 18px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { font-size: 13px; color: #e0e7ff; margin-top: 4px; }
+    .hero-cta {
+      align-self: flex-start;
+      background: #fff; color: var(--brand-700);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hero-cta:hover { background: var(--brand-50); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 999px; }
+    .status-Submitted { background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-200); }
+    .status-Submitted .badge-dot { background: var(--slate-500); }
+    .status-Under-Review { background: var(--amber-50); color: var(--amber-800); border: 1px solid var(--amber-200); }
+    .status-Under-Review .badge-dot { background: var(--amber-600); }
+    .status-In-Progress { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200); }
+    .status-In-Progress .badge-dot { background: var(--blue-700); }
+    .status-Resolved { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .status-Resolved .badge-dot { background: var(--emerald-600); }
+
+    .cat-badge {
+      display: inline-flex; align-items: center; border-radius: 7px;
+      padding: 3px 8px; font-size: 11px; font-weight: 600;
+      background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-100);
+    }
+
+    /* Filter Toolbar */
+    .toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .toolbar-row { display: flex; flex-direction: column; gap: 10px; }
+    .input-wrap { position: relative; flex: 1; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--slate-200); background: var(--slate-50);
+      border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      background: #fff; border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    .input-with-icon { padding-left: 38px; }
+    .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-400); pointer-events: none; }
+
+    .pills-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 6px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--slate-100); color: var(--slate-600);
+      transition: 0.15s;
+    }
+    .pill:hover { background: var(--slate-200); color: var(--slate-900); }
+    .pill.active { background: var(--brand-600); color: #fff; }
+
+    .sort-group {
+      display: inline-flex; background: var(--slate-100); border: 1px solid var(--slate-200);
+      border-radius: 12px; padding: 3px;
+    }
+    .sort-btn {
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--slate-600);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .sort-btn.active { background: #fff; color: var(--brand-700); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    /* Upvote Button */
+    .upvote-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-200);
+      transition: 0.15s;
+    }
+    .upvote-btn:hover { background: var(--brand-50); color: var(--brand-700); border-color: var(--brand-200); }
+    .upvote-btn.active { background: var(--brand-600); color: #fff; border-color: var(--brand-600); }
+    .upvote-count {
+      padding: 1px 6px; border-radius: 6px; font-size: 11px;
+      background: #fff; color: var(--slate-800);
+    }
+    .upvote-btn.active .upvote-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-card { text-align: left; }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--slate-500); }
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative; width: 44px; height: 24px; border-radius: 999px;
+      background: var(--slate-300); transition: 0.2s; flex-shrink: 0;
+    }
+    .switch.on { background: var(--brand-600); }
+    .switch-knob {
+      position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+      border-radius: 999px; background: #fff; transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch.on .switch-knob { transform: translateX(20px); }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+    }
+    .auth-grid {
+      width: 100%; max-width: 980px; display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center;
+    }
+    .auth-card {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 24px;
+      padding: 26px; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.08);
+      max-width: 440px; width: 100%; margin: 0 auto;
+    }
+    .tab-pair {
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--slate-100);
+      padding: 4px; border-radius: 14px; margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 9px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--slate-500);
+    }
+    .tab-btn.active { background: #fff; color: var(--slate-900); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* Stepper */
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .step-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+    .step-circle {
+      width: 26px; height: 26px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: grid; place-items: center; background: var(--slate-200); color: var(--slate-500);
+    }
+    .step-circle.done { background: var(--emerald-600); color: #fff; }
+    .step-circle.current { background: var(--brand-600); color: #fff; box-shadow: 0 0 0 4px var(--brand-100); }
+
+    /* Table (desktop admin) */
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--slate-200); background: #fff; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      padding: 12px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--slate-500); background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    td { padding: 13px 14px; font-size: 13px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
+      padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 76px; right: 16px; left: 16px; z-index: 60;
+      background: var(--slate-900); color: #fff; padding: 12px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toast.success { background: #064e3b; }
+    .toast.error { background: #881337; }
+
+    .error-box {
+      background: var(--rose-50); border: 1px solid var(--rose-200); color: var(--rose-700);
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .brand-sub, .user-meta { display: block; }
+      .nav-desktop { display: flex; }
+      .bottom-nav { display: none; }
+      main { padding: 28px 0 48px; }
+      .hero { flex-direction: row; align-items: center; justify-content: space-between; padding: 26px; }
+      .toolbar-row { flex-direction: row; align-items: center; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .auth-grid { grid-template-columns: 1.1fr 0.9fr; }
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-box { border-radius: 22px; }
+      .toast { left: auto; bottom: 24px; width: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'campusvoice_live_v1';
+      const CATEGORIES = [
+        'Hostel', 'Mess', 'Library', 'WiFi/Internet',
+        'Classroom', 'Faculty', 'Transport', 'Sports', 'Other'
+      ];
+      const STATUSES = ['Submitted', 'Under Review', 'In Progress', 'Resolved'];
+
+      const now = Date.now();
+      const hrs = (h) => new Date(now - h * 3600000).toISOString();
+
+      const DEFAULT_STATE = {
+        currentUserId: null,
+        users: [
+          { id: 'u-student-1', email: 'aarav.sharma@university.edu', password: 'password123', full_name: 'Aarav Sharma', role: 'student' },
+          { id: 'u-student-2', email: 'maya.patel@university.edu', password: 'password123', full_name: 'Maya Patel', role: 'student' },
+          { id: 'u-admin-1', email: 'admin@university.edu', password: 'password123', full_name: 'Campus Operations Admin', role: 'admin' }
+        ],
+        issues: [
+          {
+            id: 'iss-101',
+            user_id: 'u-student-2',
+            title: 'WiFi drops every 15 minutes in North Hostel Block C',
+            description: 'For the past four days, the campus WiFi access point on the 3rd floor of Block C disconnects every 15-20 minutes, making online quizzes and evening lab submissions nearly impossible.',
+            category: 'WiFi/Internet',
+            status: 'In Progress',
+            image_url: null,
+            is_anonymous: false,
+            admin_note: 'IT Infrastructure team has ordered a replacement Aruba AP and scheduled installation for tomorrow at 10 AM.',
+            created_at: hrs(6),
+            updated_at: hrs(2)
+          },
+          {
+            id: 'iss-102',
+            user_id: 'u-student-1',
+            title: 'Broken water cooler on 2nd floor of Central Library',
+            description: 'The drinking water dispenser near the quiet reading wing has been leaking onto the floor and dispenses warm water. Students have to go down to the ground floor every time.',
+            category: 'Library',
+            status: 'Under Review',
+            image_url: null,
+            is_anonymous: false,
+            admin_note: 'Forwarded to Facilities Maintenance for compressor inspection.',
+            created_at: hrs(18),
+            updated_at: hrs(10)
+          },
+          {
+            id: 'iss-103',
+            user_id: 'u-student-2',
+            title: 'Hygiene concern in Mess Hall 2 evening counter',
+            description: 'Serving trays were not properly dried during dinner rush yesterday and two soup ladles were missing handles. Requesting regular supervision before meal service starts.',
+            category: 'Mess',
+            status: 'Submitted',
+            image_url: null,
+            is_anonymous: true,
+            admin_note: null,
+            created_at: hrs(3),
+            updated_at: hrs(3)
+          },
+          {
+            id: 'iss-104',
+            user_id: 'u-student-1',
+            title: 'Shuttle bus 8:30 AM from Metro Gate consistently overloaded',
+            description: 'At least 20 students are left waiting at the Metro Gate stop every morning because the single 32-seater shuttle fills up immediately. Adding a second morning trip would help everyone reach 9 AM lectures on time.',
+            category: 'Transport',
+            status: 'Resolved',
+            image_url: null,
+            is_anonymous: false,
+            admin_note: 'Added an extra 8:20 AM & 8:35 AM shuttle loop effective Monday.',
+            created_at: hrs(72),
+            updated_at: hrs(12)
+          },
+          {
+            id: 'iss-105',
+            user_id: 'u-student-2',
+            title: 'Projector flickering in Lecture Hall LH-204',
+            description: 'The HDMI cable and ceiling projector in LH-204 flicker green whenever slides have dark backgrounds, affecting CS302 and EC201 morning lectures.',
+            category: 'Classroom',
+            status: 'Submitted',
+            image_url: null,
+            is_anonymous: false,
+            admin_note: null,
+            created_at: hrs(30),
+            updated_at: hrs(30)
+          }
+        ],
+        upvotes: [
+          { issue_id: 'iss-101', user_id: 'u-student-1' },
+          { issue_id: 'iss-101', user_id: 'u-student-2' },
+          { issue_id: 'iss-102', user_id: 'u-student-1' },
+          { issue_id: 'iss-103', user_id: 'u-student-1' },
+          { issue_id: 'iss-104', user_id: 'u-student-1' },
+          { issue_id: 'iss-104', user_id: 'u-student-2' }
+        ],
+        comments: [
+          { id: 'c-1', issue_id: 'iss-101', user_id: 'u-student-1', content: 'Facing the exact same drop on 2nd floor too, especially around 9 PM.', is_official: false, created_at: hrs(4) },
+          { id: 'c-2', issue_id: 'iss-101', user_id: 'u-admin-1', content: 'We verified packet loss on AP-C3. Replacement hardware is arriving tomorrow morning.', is_official: true, created_at: hrs(2) },
+          { id: 'c-3', issue_id: 'iss-104', user_id: 'u-admin-1', content: 'Second bus has been assigned to the Metro Gate route starting Monday.', is_official: true, created_at: hrs(12) }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+            return structuredClone(DEFAULT_STATE);
+          }
+          return JSON.parse(raw);
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      let db = loadState();
+      function save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+
+      const ui = {
+        page: 'feed', // 'feed' | 'submit' | 'my' | 'detail' | 'admin'
+        selectedIssueId: null,
+        authMode: 'login', // 'login' | 'signup'
+        authError: '',
+        search: '',
+        category: 'All',
+        statusFilter: 'All',
+        sort: 'latest',
+        myStatusFilter: 'All',
+        adminSearch: '',
+        adminCategory: 'All',
+        adminStatus: 'All',
+        adminSort: 'latest',
+        modalIssueId: null,
+        submitForm: { title: '', category: 'Hostel', description: '', isAnonymous: false, imageUrl: null, error: '' },
+        toast: null
+      };
+
+      let toastTimer = null;
+      function showToast(msg, type = 'info') {
+        ui.toast = { msg, type };
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { ui.toast = null; render(); }, 3400);
+        render();
+      }
+
+      function currentUser() {
+        return db.users.find((u) => u.id === db.currentUserId) || null;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isCollegeEmail(email) {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return false;
+        const domain = clean.split('@')[1];
+        return (
+          domain.endsWith('.edu') ||
+          /\.edu\.[a-z]{2,}$/.test(domain) ||
+          /\.ac\.[a-z]{2,}$/.test(domain) ||
+          domain.includes('college') ||
+          domain.includes('university') ||
+          domain.includes('univ')
+        );
+      }
+
+      function relTime(iso) {
+        const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+        if (diff < 60) return 'Just now';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
+      }
+
+      function initials(name) {
+        const p = (name || 'CV').trim().split(/\s+/);
+        return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+      }
+
+      function hydrateIssues() {
+        const me = currentUser();
+        const isAdmin = me?.role === 'admin';
+        return db.issues.map((issue) => {
+          const author = db.users.find((u) => u.id === issue.user_id);
+          const isOwner = me && issue.user_id === me.id;
+          const hidden = issue.is_anonymous && !isOwner && !isAdmin;
+          const votes = db.upvotes.filter((v) => v.issue_id === issue.id);
+          const comments = db.comments.filter((c) => c.issue_id === issue.id);
+          return {
+            ...issue,
+            is_owner: Boolean(isOwner),
+            author_name: hidden ? 'Anonymous Student' : (author?.full_name || 'Student'),
+            author_email: isAdmin ? (author?.email || '') : '',
+            upvote_count: votes.length,
+            comment_count: comments.length,
+            has_upvoted: Boolean(me && votes.some((v) => v.user_id === me.id))
+          };
+        });
+      }
+
+      function statusBadgeHtml(status) {
+        const cls = 'status-' + status.replace(/\s+/g, '-');
+        return `<span class="badge ${cls}"><span class="badge-dot"></span>${esc(status)}</span>`;
+      }
+
+      function iconSvg(name, size = 16) {
+        const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+        if (name === 'megaphone') return `<svg ${s}><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`;
+        if (name === 'search') return `<svg ${s}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+        if (name === 'thumb') return `<svg ${s}><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`;
+        if (name === 'comment') return `<svg ${s}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+        if (name === 'shield') return `<svg ${s}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`;
+        if (name === 'eyeoff') return `<svg ${s}><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
+        if (name === 'plus') return `<svg ${s}><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+        if (name === 'home') return `<svg ${s}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+        if (name === 'list') return `<svg ${s}><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>`;
+        if (name === 'logout') return `<svg ${s}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`;
+        if (name === 'back') return `<svg ${s}><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`;
+        return '';
+      }
+
+      function renderAuth() {
+        const isSignup = ui.authMode === 'signup';
+        return `
+          <div class="auth-shell">
+            <div class="auth-grid">
+              <div style="text-align:left">
+                <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;padding:8px 14px;border-radius:14px;border:1px solid var(--slate-200);margin-bottom:18px;">
+                  <div class="brand-icon" style="width:30px;height:30px;border-radius:9px;">${iconSvg('megaphone', 16)}</div>
+                  <strong style="font-size:16px;">Campus<span style="color:var(--brand-600)">Voice</span></strong>
+                </div>
+                <h1 style="font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-0.02em;margin-bottom:12px;">
+                  Speak up for a better campus, <span style="color:var(--brand-600)">track every resolution.</span>
+                </h1>
+                <p style="color:var(--slate-600);font-size:15px;max-width:480px;margin-bottom:20px;">
+                  Report hostel, WiFi, mess, library, or academic issues in seconds. Upvote problems affecting you, discuss solutions, and follow admin updates transparently.
+                </p>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+                  <div class="card" style="padding:12px;"><strong style="font-size:12px;">Anonymous Mode</strong><p style="font-size:11px;color:var(--slate-500);margin-top:2px;">Raise sensitive issues safely</p></div>
+                  <div class="card" style="padding:12px;"><strong style="font-size:12px;">Me Too Upvotes</strong><p style="font-size:11px;color:var(--slate-500);margin-top:2px;">Boost urgent issues</p></div>
+                  <div class="card" style="padding:12px;"><strong style="font-size:12px;">Live Statuses</strong><p style="font-size:11px;color:var(--slate-500);margin-top:2px;">Submitted to Resolved</p></div>
+                </div>
+              </div>
+
+              <div class="auth-card">
+                <div class="tab-pair">
+                  <button class="tab-btn ${!isSignup ? 'active' : ''}" data-action="auth-mode" data-mode="login">Sign In</button>
+                  <button class="tab-btn ${isSignup ? 'active' : ''}" data-action="auth-mode" data-mode="signup">Student Sign Up</button>
+                </div>
+
+                <form id="auth-form" style="display:flex;flex-direction:column;gap:14px;">
+                  ${isSignup ? `
+                    <div>
+                      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">Full Name</label>
+                      <input class="input" name="fullName" required placeholder="e.g., Priya Nair" />
+                    </div>
+                  ` : ''}
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">College Email</label>
+                    <input class="input" type="email" name="email" required placeholder="you@university.edu" />
+                    ${isSignup ? `<p style="font-size:11px;color:var(--slate-500);margin-top:4px;">Use your institutional email (.edu, .ac.*, etc.)</p>` : ''}
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;">Password</label>
+                    <input class="input" type="password" name="password" required minlength="6" placeholder="Minimum 6 characters" />
+                  </div>
+                  ${ui.authError ? `<div class="error-box">${esc(ui.authError)}</div>` : ''}
+                  <button type="submit" class="btn-primary" style="width:100%;padding:12px;">
+                    ${isSignup ? 'Create Student Account' : 'Sign In to CampusVoice'}
+                  </button>
+                </form>
+
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--slate-200);">
+                  <p style="font-size:11px;font-weight:700;color:var(--slate-500);margin-bottom:8px;">Instant One-Click Access</p>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn-outline" style="justify-content:center;" data-action="quick-login" data-id="u-student-1">Demo Student</button>
+                    <button class="btn-outline" style="justify-content:center;border-color:var(--brand-200);background:var(--brand-50);color:var(--brand-700);" data-action="quick-login" data-id="u-admin-1">Demo Admin</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderIssueCard(issue, showOwnerAnonTag = false) {
+        return `
+          <article class="card issue-card" data-open-issue="${esc(issue.id)}">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <span class="cat-badge">${esc(issue.category)}</span>
+                ${statusBadgeHtml(issue.status)}
+                ${showOwnerAnonTag && issue.is_anonymous ? `<span class="badge" style="background:var(--slate-100);color:var(--slate-600);">${iconSvg('eyeoff', 11)} Posted Anonymously</span>` : ''}
+              </div>
+              <span style="font-size:12px;color:var(--slate-400);font-weight:500;">${relTime(issue.created_at)}</span>
+            </div>
+
+            <h3 style="font-size:16px;font-weight:700;color:var(--slate-900);margin-bottom:6px;">${esc(issue.title)}</h3>
+            <p style="font-size:14px;color:var(--slate-600);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(issue.description)}</p>
+
+            ${issue.image_url ? `
+              <div style="margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--slate-200);max-height:200px;">
+                <img src="${esc(issue.image_url)}" alt="${esc(issue.title)}" style="width:100%;height:175px;object-fit:cover;display:block;" />
+              </div>
+            ` : ''}
+
+            ${issue.admin_note ? `
+              <div style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:12px;padding:9px 12px;font-size:12px;color:#312e81;">
+                <span style="color:var(--brand-600);flex-shrink:0;margin-top:1px;">${iconSvg('shield', 15)}</span>
+                <span><strong>Admin Update:</strong> ${esc(issue.admin_note)}</span>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--slate-100);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="font-size:12px;font-weight:500;color:var(--slate-500);display:inline-flex;align-items:center;gap:5px;">
+                ${issue.is_anonymous && !issue.is_owner ? `${iconSvg('eyeoff', 13)} Anonymous Student` : `${esc(issue.author_name)}${issue.is_owner ? ' (You)' : ''}`}
+              </span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="btn-outline" style="padding:6px 10px;border-radius:10px;">
+                  ${iconSvg('comment', 14)} ${issue.comment_count}
+                </span>
+                <button type="button" class="upvote-btn ${issue.has_upvoted ? 'active' : ''}" data-upvote="${esc(issue.id)}">
+                  ${iconSvg('thumb', 14)} Me too <span class="upvote-count">${issue.upvote_count}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderFeed() {
+        let list = hydrateIssues();
+        if (ui.category !== 'All') list = list.filter((i) => i.category === ui.category);
+        if (ui.statusFilter !== 'All') list = list.filter((i) => i.status === ui.statusFilter);
+        if (ui.search.trim()) {
+          const q = ui.search.trim().toLowerCase();
+          list = list.filter((i) =>
+            i.title.toLowerCase().includes(q) ||
+            i.description.toLowerCase().includes(q) ||
+            i.category.toLowerCase().includes(q)
+          );
+        }
+        if (ui.sort === 'most_upvoted') {
+          list.sort((a, b) => b.upvote_count - a.upvote_count || new Date(b.created_at) - new Date(a.created_at));
+        } else {
+          list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        }
+
+        return `
+          <div class="hero">
+            <div>
+              <h1>Campus Issue Feed</h1>
+              <p>Browse student-reported issues, vote &ldquo;Me too&rdquo; to boost priority, and track progress.</p>
+            </div>
+            <button class="hero-cta" data-nav="submit">${iconSvg('plus', 16)} Raise an Issue</button>
+          </div>
+
+          <div class="card toolbar">
+            <div class="toolbar-row">
+              <div class="input-wrap">
+                <span class="input-icon">${iconSvg('search', 16)}</span>
+                <input id="feed-search" class="input input-with-icon" value="${esc(ui.search)}" placeholder="Search issues by title, keyword, or location..." />
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="feed-status" class="select" style="width:auto;min-width:140px;">
+                  <option value="All">All Statuses</option>
+                  ${STATUSES.map((s) => `<option value="${s}" ${ui.statusFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+                <div class="sort-group">
+                  <button class="sort-btn ${ui.sort === 'latest' ? 'active' : ''}" data-sort="latest">Latest</button>
+                  <button class="sort-btn ${ui.sort === 'most_upvoted' ? 'active' : ''}" data-sort="most_upvoted">Most Upvoted</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pills-scroll">
+              ${['All', ...CATEGORIES].map((cat) => `
+                <button class="pill ${ui.category === cat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--slate-500);margin:0 4px 12px;">
+            <span>Showing <strong style="color:var(--slate-800)">${list.length}</strong> ${list.length === 1 ? 'issue' : 'issues'}</span>
+            ${(ui.search || ui.category !== 'All' || ui.statusFilter !== 'All') ? `<button style="color:var(--brand-600);font-weight:700;" data-action="clear-filters">Clear filters</button>` : ''}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${list.length ? list.map((i) => renderIssueCard(i)).join('') : `
+              <div class="card" style="text-align:center;padding:40px 20px;">
+                <p style="font-weight:700;font-size:16px;">No matching issues found</p>
+                <p style="font-size:13px;color:var(--slate-500);margin-top:4px;">Try adjusting filters or raise a new campus issue.</p>
+                <button class="btn-primary" style="margin-top:14px;" data-nav="submit">Raise an Issue</button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderSubmit() {
+        const f = ui.submitForm;
+        return `
+          <div style="max-width:680px;margin:0 auto;">
+            <button class="nav-btn" style="padding-left:0;margin-bottom:10px;" data-nav="feed">${iconSvg('back', 16)} Back to Feed</button>
+            <div class="card" style="padding:24px;">
+              <h1 style="font-size:22px;font-weight:800;">Raise a Campus Issue</h1>
+              <p style="font-size:13px;color:var(--slate-500);margin:4px 0 20px;">Share clear details so the university administration can resolve it faster.</p>
+
+              <form id="submit-form" style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate-700);margin-bottom:6px;">Issue Title *</label>
+                  <input class="input" name="title" maxlength="150" required value="${esc(f.title)}" placeholder="e.g., Broken streetlights along Girls Hostel Walkway" />
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate-700);margin-bottom:8px;">Category *</label>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+                    ${CATEGORIES.map((cat) => `
+                      <button type="button" data-pick-cat="${esc(cat)}" style="padding:9px 12px;border-radius:11px;font-size:13px;font-weight:600;text-align:left;border:1px solid ${f.category === cat ? 'var(--brand-600)' : 'var(--slate-200)'};background:${f.category === cat ? 'var(--brand-50)' : '#fff'};color:${f.category === cat ? 'var(--brand-700)' : 'var(--slate-700)'};">${esc(cat)}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate-700);margin-bottom:6px;">Description *</label>
+                  <textarea class="textarea" name="description" rows="5" maxlength="3000" required placeholder="Include exact building/floor/room, when the problem started, and how it affects students...">${esc(f.description)}</textarea>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate-700);margin-bottom:6px;">Optional Photo Evidence</label>
+                  ${f.imageUrl ? `
+                    <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--slate-200);">
+                      <img src="${esc(f.imageUrl)}" alt="Preview" style="width:100%;max-height:240px;object-fit:cover;display:block;" />
+                      <button type="button" data-action="remove-image" style="position:absolute;top:10px;right:10px;background:rgba(15,23,42,0.8);color:#fff;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;">Remove</button>
+                    </div>
+                  ` : `
+                    <input id="issue-image-input" type="file" accept="image/*" class="input" style="padding:12px;" />
+                  `}
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-radius:14px;border:1px solid var(--slate-200);background:var(--slate-50);">
+                  <div>
+                    <p style="font-size:14px;font-weight:700;">Submit anonymously</p>
+                    <p style="font-size:12px;color:var(--slate-500);">Your name is hidden from the public feed and other students. You can still track it in My Issues.</p>
+                  </div>
+                  <button type="button" class="switch ${f.isAnonymous ? 'on' : ''}" data-action="toggle-anon" aria-label="Submit anonymously">
+                    <span class="switch-knob"></span>
+                  </button>
+                </div>
+
+                ${f.error ? `<div class="error-box">${esc(f.error)}</div>` : ''}
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                  <button type="button" class="btn-outline" data-nav="feed">Cancel</button>
+                  <button type="submit" class="btn-primary">Submit Issue</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMyIssues() {
+        const allMine = hydrateIssues().filter((i) => i.is_owner).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const resolved = allMine.filter((i) => i.status === 'Resolved').length;
+        const pending = allMine.length - resolved;
+        const list = ui.myStatusFilter === 'All' ? allMine : allMine.filter((i) => i.status === ui.myStatusFilter);
+
+        return `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <div>
+              <h1 style="font-size:22px;font-weight:800;">My Issues</h1>
+              <p style="font-size:13px;color:var(--slate-500);">Track status updates and admin responses on your submissions.</p>
+            </div>
+            <button class="btn-primary" data-nav="submit">${iconSvg('plus', 16)} New Issue</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
+            <div class="card"><div class="stat-label">Total Submitted</div><div class="stat-val">${allMine.length}</div></div>
+            <div class="card"><div class="stat-label">Pending</div><div class="stat-val" style="color:var(--amber-600)">${pending}</div></div>
+            <div class="card"><div class="stat-label">Resolved</div><div class="stat-val" style="color:var(--emerald-600)">${resolved}</div></div>
+          </div>
+
+          <div class="pills-scroll" style="margin-bottom:16px;">
+            ${['All', ...STATUSES].map((s) => `
+              <button class="pill ${ui.myStatusFilter === s ? 'active' : ''}" data-my-status="${s}">${s}</button>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${list.length ? list.map((i) => `
+              <div>
+                ${renderIssueCard(i, true)}
+                ${i.status === 'Submitted' ? `<div style="text-align:right;margin-top:4px;"><button style="font-size:12px;color:var(--slate-400);font-weight:600;" data-delete-issue="${esc(i.id)}">Withdraw submission</button></div>` : ''}
+              </div>
+            `).join('') : `
+              <div class="card" style="text-align:center;padding:36px 20px;">
+                <p style="font-weight:700;">No submissions here yet</p>
+                <p style="font-size:13px;color:var(--slate-500);margin-top:4px;">Submit an issue to track its resolution progress.</p>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderDetail() {
+        const me = currentUser();
+        const isAdmin = me?.role === 'admin';
+        const issue = hydrateIssues().find((i) => i.id === ui.selectedIssueId);
+        if (!issue) {
+          return `<div class="card"><p>Issue not found.</p><button class="btn-primary" style="margin-top:10px;" data-nav="feed">Back to Feed</button></div>`;
+        }
+        const stageIdx = STATUSES.indexOf(issue.status);
+        const comments = db.comments
+          .filter((c) => c.issue_id === issue.id)
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+          .map((c) => {
+            const author = db.users.find((u) => u.id === c.user_id);
+            const hide = issue.is_anonymous && c.user_id === issue.user_id && c.user_id !== me?.id && !isAdmin;
+            return {
+              ...c,
+              is_owner: c.user_id === me?.id,
+              author_name: c.is_official ? (author?.full_name || 'Campus Admin') : hide ? 'Anonymous Author' : (author?.full_name || 'Student')
+            };
+          });
+
+        return `
+          <div style="max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+            <button class="nav-btn" style="padding-left:0;align-self:flex-start;" data-nav="feed">${iconSvg('back', 16)} Back to Feed</button>
+
+            <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span class="cat-badge">${esc(issue.category)}</span>
+                  ${statusBadgeHtml(issue.status)}
+                </div>
+                <span style="font-size:12px;color:var(--slate-400);">${new Date(issue.created_at).toLocaleString()}</span>
+              </div>
+
+              <div>
+                <h1 style="font-size:22px;font-weight:800;line-height:1.3;">${esc(issue.title)}</h1>
+                <p style="font-size:12px;color:var(--slate-500);margin-top:6px;">
+                  Posted by <strong>${esc(issue.author_name)}</strong>${issue.is_anonymous && (issue.is_owner || isAdmin) ? ' (Anonymous to public)' : ''}
+                </p>
+              </div>
+
+              <div style="background:var(--slate-50);border:1px solid var(--slate-200);border-radius:14px;padding:14px;">
+                <div class="stepper">
+                  ${STATUSES.map((st, idx) => {
+                    const cls = idx < stageIdx ? 'done' : idx === stageIdx ? (st === 'Resolved' ? 'done' : 'current') : '';
+                    return `
+                      <div class="step-item">
+                        <div class="step-circle ${cls}">${idx <= stageIdx ? '&#10003;' : idx + 1}</div>
+                        <span style="font-size:11px;font-weight:600;color:${idx <= stageIdx ? 'var(--slate-900)' : 'var(--slate-400)'};">${st}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <p style="font-size:15px;color:var(--slate-700);white-space:pre-line;">${esc(issue.description)}</p>
+
+              ${issue.image_url ? `<img src="${esc(issue.image_url)}" alt="${esc(issue.title)}" style="width:100%;max-height:380px;object-fit:contain;border-radius:14px;border:1px solid var(--slate-200);background:#f8fafc;" />` : ''}
+
+              ${issue.admin_note ? `
+                <div style="background:var(--brand-50);border:1px solid var(--brand-200);border-radius:14px;padding:14px;display:flex;gap:10px;">
+                  <span style="color:var(--brand-600);">${iconSvg('shield', 18)}</span>
+                  <div>
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--brand-700);">Official Administration Note</div>
+                    <p style="font-size:14px;color:#1e1b4b;margin-top:3px;">${esc(issue.admin_note)}</p>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div style="padding-top:12px;border-top:1px solid var(--slate-100);display:flex;align-items:center;justify-content:space-between;">
+                <button class="upvote-btn ${issue.has_upvoted ? 'active' : ''}" data-upvote="${esc(issue.id)}">
+                  ${iconSvg('thumb', 15)} Me too <span class="upvote-count">${issue.upvote_count}</span>
+                </button>
+                <span style="font-size:13px;font-weight:600;color:var(--slate-500);">${comments.length} Comments</span>
+              </div>
+            </div>
+
+            ${isAdmin ? `
+              <div class="card" style="border-color:var(--brand-200);background:#eef2ff55;">
+                <h2 style="font-size:15px;font-weight:700;margin-bottom:10px;">Admin Quick Update</h2>
+                <form id="detail-admin-form" style="display:flex;flex-direction:column;gap:10px;">
+                  <select class="select" name="status">
+                    ${STATUSES.map((s) => `<option value="${s}" ${issue.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                  <textarea class="textarea" name="adminNote" rows="2" placeholder="Official note for students...">${esc(issue.admin_note || '')}</textarea>
+                  <div style="text-align:right;"><button type="submit" class="btn-primary">Save Status &amp; Note</button></div>
+                </form>
+              </div>
+            ` : ''}
+
+            <div class="card" style="padding:22px;">
+              <h2 style="font-size:16px;font-weight:700;margin-bottom:14px;">Discussion (${comments.length})</h2>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+                ${comments.length ? comments.map((c) => `
+                  <div style="padding:12px 14px;border-radius:14px;background:${c.is_official ? 'var(--brand-50)' : 'var(--slate-50)'};border:1px solid ${c.is_official ? 'var(--brand-200)' : 'var(--slate-200)'};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <span style="font-size:12px;font-weight:700;">
+                        ${esc(c.author_name)}${c.is_owner ? ' (You)' : ''}
+                        ${c.is_official ? `<span class="badge" style="margin-left:6px;background:var(--brand-600);color:#fff;font-size:10px;">Official Admin</span>` : ''}
+                      </span>
+                      <span style="font-size:11px;color:var(--slate-400);">${relTime(c.created_at)}</span>
+                    </div>
+                    <p style="font-size:14px;color:var(--slate-700);">${esc(c.content)}</p>
+                  </div>
+                `).join('') : `<p style="font-size:13px;color:var(--slate-500);">No comments yet. Start the discussion below.</p>`}
+              </div>
+
+              <form id="comment-form" style="display:flex;gap:8px;">
+                <input class="input" name="content" required maxlength="1500" placeholder="${isAdmin ? 'Post an official admin comment...' : 'Write a helpful comment...'}" />
+                <button type="submit" class="btn-primary">Post</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdmin() {
+        const all = hydrateIssues();
+        const total = all.length;
+        const resolved = all.filter((i) => i.status === 'Resolved').length;
+        const pending = total - resolved;
+        const rate = total ? Math.round((resolved / total) * 100) : 0;
+
+        let list = [...all];
+        if (ui.adminCategory !== 'All') list = list.filter((i) => i.category === ui.adminCategory);
+        if (ui.adminStatus === 'Pending') list = list.filter((i) => i.status !== 'Resolved');
+        else if (ui.adminStatus !== 'All') list = list.filter((i) => i.status === ui.adminStatus);
+        if (ui.adminSearch.trim()) {
+          const q = ui.adminSearch.trim().toLowerCase();
+          list = list.filter((i) =>
+            i.title.toLowerCase().includes(q) ||
+            i.description.toLowerCase().includes(q) ||
+            i.author_name.toLowerCase().includes(q)
+          );
+        }
+        if (ui.adminSort === 'most_upvoted') {
+          list.sort((a, b) => b.upvote_count - a.upvote_count);
+        } else {
+          list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        }
+
+        return `
+          <div style="margin-bottom:16px;">
+            <span class="badge" style="background:var(--brand-50);color:var(--brand-700);margin-bottom:6px;">${iconSvg('shield', 12)} Administration Console</span>
+            <h1 style="font-size:22px;font-weight:800;">Campus Issue Dashboard</h1>
+            <p style="font-size:13px;color:var(--slate-500);">Monitor incoming student reports, prioritize by upvotes, and publish status updates.</p>
+          </div>
+
+          <div class="stats-grid">
+            <button class="card stat-card" data-admin-stat="All">
+              <div class="stat-label">Total Issues</div>
+              <div class="stat-val">${total}</div>
+            </button>
+            <button class="card stat-card" data-admin-stat="Pending">
+              <div class="stat-label">Pending Issues</div>
+              <div class="stat-val" style="color:var(--amber-600)">${pending}</div>
+            </button>
+            <button class="card stat-card" data-admin-stat="Resolved">
+              <div class="stat-label">Resolved Issues</div>
+              <div class="stat-val" style="color:var(--emerald-600)">${resolved}</div>
+            </button>
+            <div class="card stat-card">
+              <div class="stat-label">Resolution Rate</div>
+              <div class="stat-val" style="color:var(--brand-700)">${rate}%</div>
+            </div>
+          </div>
+
+          <div class="card toolbar">
+            <div class="toolbar-row">
+              <div class="input-wrap">
+                <span class="input-icon">${iconSvg('search', 16)}</span>
+                <input id="admin-search" class="input input-with-icon" value="${esc(ui.adminSearch)}" placeholder="Search by title, description, or student..." />
+              </div>
+              <select id="admin-status" class="select" style="width:auto;">
+                <option value="All" ${ui.adminStatus === 'All' ? 'selected' : ''}>All Statuses</option>
+                <option value="Pending" ${ui.adminStatus === 'Pending' ? 'selected' : ''}>All Pending</option>
+                ${STATUSES.map((s) => `<option value="${s}" ${ui.adminStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <select id="admin-category" class="select" style="width:auto;">
+                <option value="All">All Categories</option>
+                ${CATEGORIES.map((c) => `<option value="${c}" ${ui.adminCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+              <select id="admin-sort" class="select" style="width:auto;">
+                <option value="latest" ${ui.adminSort === 'latest' ? 'selected' : ''}>Latest First</option>
+                <option value="most_upvoted" ${ui.adminSort === 'most_upvoted' ? 'selected' : ''}>Most Upvoted</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Issue</th>
+                  <th>Category</th>
+                  <th>Reporter</th>
+                  <th>Votes</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map((issue) => `
+                  <tr>
+                    <td>
+                      <button style="font-weight:700;text-align:left;color:var(--slate-900);" data-open-issue="${esc(issue.id)}">${esc(issue.title)}</button>
+                      <div style="font-size:11px;color:var(--slate-400);margin-top:2px;">${relTime(issue.created_at)}${issue.admin_note ? ` · Note: ${esc(issue.admin_note.slice(0, 48))}` : ''}</div>
+                    </td>
+                    <td><span class="cat-badge">${esc(issue.category)}</span></td>
+                    <td>
+                      <div style="font-size:12px;font-weight:600;">${esc(issue.author_name)}${issue.is_anonymous ? ' (Anon)' : ''}</div>
+                      <div style="font-size:11px;color:var(--slate-400);">${esc(issue.author_email)}</div>
+                    </td>
+                    <td><strong>${issue.upvote_count}</strong></td>
+                    <td>
+                      <select class="select" style="padding:6px 10px;font-size:12px;width:auto;" data-admin-row-status="${esc(issue.id)}">
+                        ${STATUSES.map((s) => `<option value="${s}" ${issue.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <button class="btn-outline" data-manage-issue="${esc(issue.id)}">Manage</button>
+                      <button class="btn-outline" style="color:var(--rose-600);" data-delete-issue="${esc(issue.id)}">Delete</button>
+                    </td>
+                  </tr>
+                `).join('') : `
+                  <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--slate-500);">No issues match current filters.</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderModal() {
+        if (!ui.modalIssueId) return '';
+        const issue = hydrateIssues().find((i) => i.id === ui.modalIssueId);
+        if (!issue) return '';
+        return `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+                <div>
+                  <span class="cat-badge">${esc(issue.category)}</span>
+                  <h3 style="font-size:17px;font-weight:700;margin-top:6px;">${esc(issue.title)}</h3>
+                </div>
+                <button class="btn-outline" data-action="close-modal">Close</button>
+              </div>
+              <p style="font-size:13px;color:var(--slate-600);background:var(--slate-50);padding:10px 12px;border-radius:12px;margin-bottom:14px;">${esc(issue.description)}</p>
+              <form id="modal-admin-form" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Status</label>
+                  <select class="select" name="status">
+                    ${STATUSES.map((s) => `<option value="${s}" ${issue.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Official Admin Note</label>
+                  <textarea class="textarea" name="adminNote" rows="3" placeholder="Provide an official update for students...">${esc(issue.admin_note || '')}</textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                  <button type="button" class="btn-outline" data-action="close-modal">Cancel</button>
+                  <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        const me = currentUser();
+
+        if (!me) {
+          root.innerHTML = renderAuth() + (ui.toast ? `<div class="toast ${ui.toast.type}">${esc(ui.toast.msg)}</div>` : '');
+          bindEvents();
+          return;
+        }
+
+        const isAdmin = me.role === 'admin';
+        if (ui.page === 'admin' && !isAdmin) ui.page = 'feed';
+
+        const navItems = [
+          { id: 'feed', label: 'Campus Feed', short: 'Feed', icon: 'home' },
+          { id: 'submit', label: 'Raise Issue', short: 'Submit', icon: 'plus' },
+          { id: 'my', label: 'My Issues', short: 'My Issues', icon: 'list' },
+          ...(isAdmin ? [{ id: 'admin', label: 'Admin Dashboard', short: 'Admin', icon: 'shield' }] : [])
+        ];
+
+        let content = '';
+        if (ui.page === 'feed') content = renderFeed();
+        else if (ui.page === 'submit') content = renderSubmit();
+        else if (ui.page === 'my') content = renderMyIssues();
+        else if (ui.page === 'detail') content = renderDetail();
+        else if (ui.page === 'admin') content = renderAdmin();
+
+        root.innerHTML = `
+          <div class="demo-banner">
+            <div class="demo-banner-inner">
+              <span><strong>CampusVoice Instant Mode:</strong> Running live in your browser with local persistence.</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span>Switch role:</span>
+                <button class="chip-btn ${!isAdmin ? 'active' : ''}" data-action="quick-login" data-id="u-student-1">Student</button>
+                <button class="chip-btn ${isAdmin ? 'active' : ''}" data-action="quick-login" data-id="u-admin-1">Admin</button>
+              </div>
+            </div>
+          </div>
+
+          <header class="topbar">
+            <div class="container topbar-inner">
+              <button class="brand" data-nav="feed">
+                <div class="brand-icon">${iconSvg('megaphone', 18)}</div>
+                <div style="text-align:left;">
+                  <div>Campus<span>Voice</span></div>
+                  <div class="brand-sub">Student Grievance &amp; Feedback</div>
+                </div>
+              </button>
+
+              <nav class="nav-desktop">
+                ${navItems.map((n) => `
+                  <button class="nav-btn ${ui.page === n.id ? 'active' : ''}" data-nav="${n.id}">${iconSvg(n.icon, 16)} ${n.label}</button>
+                `).join('')}
+              </nav>
+
+              <div class="user-area">
+                <div class="user-pill">
+                  <div class="avatar">${initials(me.full_name)}</div>
+                  <div class="user-meta">
+                    <div class="user-name">${esc(me.full_name)}</div>
+                    <div class="user-role">${esc(me.role)}</div>
+                  </div>
+                </div>
+                <button class="btn-outline" data-action="logout" title="Sign out">${iconSvg('logout', 15)} <span>Sign out</span></button>
+              </div>
+            </div>
+          </header>
+
+          <main>
+            <div class="container">${content}</div>
+          </main>
+
+          <nav class="bottom-nav" style="grid-template-columns:repeat(${navItems.length},1fr);">
+            ${navItems.map((n) => `
+              <button class="bottom-nav-btn ${ui.page === n.id ? 'active' : ''}" data-nav="${n.id}">
+                ${iconSvg(n.icon, 18)}
+                <span>${n.short}</span>
+              </button>
+            `).join('')}
+          </nav>
+
+          ${renderModal()}
+          ${ui.toast ? `<div class="toast ${ui.toast.type}"><span>${esc(ui.toast.msg)}</span></div>` : ''}
+        `;
+
+        bindEvents();
+      }
+
+      function bindEvents() {
+        const authForm = document.getElementById('auth-form');
+        if (authForm) {
+          authForm.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(authForm);
+            const email = String(fd.get('email') || '').trim().toLowerCase();
+            const password = String(fd.get('password') || '');
+            ui.authError = '';
+
+            if (ui.authMode === 'signup') {
+              const fullName = String(fd.get('fullName') || '').trim();
+              if (fullName.length < 2) { ui.authError = 'Please enter your full name.'; render(); return; }
+              if (!isCollegeEmail(email)) {
+                ui.authError = 'Please use your official college email (.edu, .ac.*, etc.).';
+                render(); return;
+              }
+              if (db.users.some((u) => u.email.toLowerCase() === email)) {
+                ui.authError = 'An account with this college email already exists.';
+                render(); return;
+              }
+              const user = { id: 'u-' + Date.now(), email, password, full_name: fullName, role: 'student' };
+              db.users.push(user);
+              db.currentUserId = user.id;
+              save();
+              ui.page = 'feed';
+              showToast('Account created! Welcome to CampusVoice.', 'success');
+            } else {
+              const found = db.users.find((u) => u.email.toLowerCase() === email);
+              if (!found || (found.password && found.password !== password)) {
+                ui.authError = 'Invalid college email or password. Try Demo Student / Demo Admin below.';
+                render(); return;
+              }
+              db.currentUserId = found.id;
+              save();
+              ui.page = found.role === 'admin' ? 'admin' : 'feed';
+              showToast('Welcome back to CampusVoice!', 'success');
+            }
+          };
+        }
+
+        document.querySelectorAll('[data-action="auth-mode"]').forEach((btn) => {
+          btn.onclick = () => { ui.authMode = btn.dataset.mode; ui.authError = ''; render(); };
+        });
+
+        document.querySelectorAll('[data-action="quick-login"]').forEach((btn) => {
+          btn.onclick = () => {
+            db.currentUserId = btn.dataset.id;
+            save();
+            const u = currentUser();
+            ui.page = u?.role === 'admin' ? 'admin' : 'feed';
+            showToast(`Signed in as ${u?.full_name}`, 'success');
+          };
+        });
+
+        document.querySelectorAll('[data-action="logout"]').forEach((btn) => {
+          btn.onclick = () => { db.currentUserId = null; save(); ui.page = 'feed'; render(); };
+        });
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.onclick = () => { ui.page = btn.dataset.nav; render(); window.scrollTo(0, 0); };
+        });
+
+        const feedSearch = document.getElementById('feed-search');
+        if (feedSearch) {
+          feedSearch.oninput = (e) => {
+            const pos = e.target.selectionStart;
+            ui.search = e.target.value;
+            render();
+            const el = document.getElementById('feed-search');
+            if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+          };
+        }
+
+        const feedStatus = document.getElementById('feed-status');
+        if (feedStatus) feedStatus.onchange = (e) => { ui.statusFilter = e.target.value; render(); };
+
+        document.querySelectorAll('[data-sort]').forEach((btn) => {
+          btn.onclick = () => { ui.sort = btn.dataset.sort; render(); };
+        });
+
+        document.querySelectorAll('[data-cat]').forEach((btn) => {
+          btn.onclick = () => { ui.category = btn.dataset.cat; render(); };
+        });
+
+        document.querySelectorAll('[data-my-status]').forEach((btn) => {
+          btn.onclick = () => { ui.myStatusFilter = btn.dataset.myStatus; render(); };
+        });
+
+        document.querySelectorAll('[data-action="clear-filters"]').forEach((btn) => {
+          btn.onclick = () => { ui.search = ''; ui.category = 'All'; ui.statusFilter = 'All'; render(); };
+        });
+
+        document.querySelectorAll('[data-upvote]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const me = currentUser();
+            if (!me) return;
+            const id = btn.dataset.upvote;
+            const exists = db.upvotes.some((v) => v.issue_id === id && v.user_id === me.id);
+            if (exists) {
+              db.upvotes = db.upvotes.filter((v) => !(v.issue_id === id && v.user_id === me.id));
+            } else {
+              db.upvotes.push({ issue_id: id, user_id: me.id });
+            }
+            save();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-open-issue]').forEach((el) => {
+          el.onclick = () => { ui.selectedIssueId = el.dataset.openIssue; ui.page = 'detail'; render(); window.scrollTo(0, 0); };
+        });
+
+        // Submit Issue Page bindings
+        document.querySelectorAll('[data-pick-cat]').forEach((btn) => {
+          btn.onclick = () => { ui.submitForm.category = btn.dataset.pickCat; render(); };
+        });
+
+        document.querySelectorAll('[data-action="toggle-anon"]').forEach((btn) => {
+          btn.onclick = () => { ui.submitForm.isAnonymous = !ui.submitForm.isAnonymous; render(); };
+        });
+
+        document.querySelectorAll('[data-action="remove-image"]').forEach((btn) => {
+          btn.onclick = () => { ui.submitForm.imageUrl = null; render(); };
+        });
+
+        const imgInput = document.getElementById('issue-image-input');
+        if (imgInput) {
+          imgInput.onchange = (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+              ui.submitForm.error = 'Image must be 5 MB or less.';
+              render(); return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => { ui.submitForm.imageUrl = reader.result; ui.submitForm.error = ''; render(); };
+            reader.readAsDataURL(file);
+          };
+        }
+
+        const submitForm = document.getElementById('submit-form');
+        if (submitForm) {
+          submitForm.querySelector('[name="title"]').oninput = (e) => { ui.submitForm.title = e.target.value; };
+          submitForm.querySelector('[name="description"]').oninput = (e) => { ui.submitForm.description = e.target.value; };
+          submitForm.onsubmit = (e) => {
+            e.preventDefault();
+            const me = currentUser();
+            const title = ui.submitForm.title.trim();
+            const description = ui.submitForm.description.trim();
+            if (title.length < 5) { ui.submitForm.error = 'Title must be at least 5 characters.'; render(); return; }
+            if (description.length < 10) { ui.submitForm.error = 'Description must be at least 10 characters.'; render(); return; }
+            const nowIso = new Date().toISOString();
+            const newIssue = {
+              id: 'iss-' + Date.now(),
+              user_id: me.id,
+              title,
+              description,
+              category: ui.submitForm.category,
+              status: 'Submitted',
+              image_url: ui.submitForm.imageUrl,
+              is_anonymous: ui.submitForm.isAnonymous,
+              admin_note: null,
+              created_at: nowIso,
+              updated_at: nowIso
+            };
+            db.issues.unshift(newIssue);
+            save();
+            ui.submitForm = { title: '', category: 'Hostel', description: '', isAnonymous: false, imageUrl: null, error: '' };
+            ui.selectedIssueId = newIssue.id;
+            ui.page = 'detail';
+            showToast('Issue submitted! Admins can now review it.', 'success');
+          };
+        }
+
+        // Comments & Detail Admin Form
+        const commentForm = document.getElementById('comment-form');
+        if (commentForm) {
+          commentForm.onsubmit = (e) => {
+            e.preventDefault();
+            const me = currentUser();
+            const content = String(new FormData(commentForm).get('content') || '').trim();
+            if (!content) return;
+            db.comments.push({
+              id: 'c-' + Date.now(),
+              issue_id: ui.selectedIssueId,
+              user_id: me.id,
+              content,
+              is_official: me.role === 'admin',
+              created_at: new Date().toISOString()
+            });
+            save();
+            showToast('Comment posted.', 'success');
+          };
+        }
+
+        const detailAdminForm = document.getElementById('detail-admin-form');
+        if (detailAdminForm) {
+          detailAdminForm.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(detailAdminForm);
+            const idx = db.issues.findIndex((i) => i.id === ui.selectedIssueId);
+            if (idx !== -1) {
+              db.issues[idx].status = String(fd.get('status'));
+              db.issues[idx].admin_note = String(fd.get('adminNote') || '').trim() || null;
+              db.issues[idx].updated_at = new Date().toISOString();
+              save();
+              showToast('Status & note updated.', 'success');
+            }
+          };
+        }
+
+        // Admin Dashboard bindings
+        document.querySelectorAll('[data-admin-stat]').forEach((btn) => {
+          btn.onclick = () => { ui.adminStatus = btn.dataset.adminStat; render(); };
+        });
+        const adminSearch = document.getElementById('admin-search');
+        if (adminSearch) {
+          adminSearch.oninput = (e) => {
+            const pos = e.target.selectionStart;
+            ui.adminSearch = e.target.value;
+            render();
+            const el = document.getElementById('admin-search');
+            if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+          };
+        }
+        const adminStatus = document.getElementById('admin-status');
+        if (adminStatus) adminStatus.onchange = (e) => { ui.adminStatus = e.target.value; render(); };
+        const adminCategory = document.getElementById('admin-category');
+        if (adminCategory) adminCategory.onchange = (e) => { ui.adminCategory = e.target.value; render(); };
+        const adminSort = document.getElementById('admin-sort');
+        if (adminSort) adminSort.onchange = (e) => { ui.adminSort = e.target.value; render(); };
+
+        document.querySelectorAll('[data-admin-row-status]').forEach((sel) => {
+          sel.onchange = (e) => {
+            const id = sel.dataset.adminRowStatus;
+            const idx = db.issues.findIndex((i) => i.id === id);
+            if (idx !== -1) {
+              db.issues[idx].status = e.target.value;
+              db.issues[idx].updated_at = new Date().toISOString();
+              save();
+              showToast(`Updated status to "${e.target.value}".`, 'success');
+            }
+          };
+        });
+
+        document.querySelectorAll('[data-manage-issue]').forEach((btn) => {
+          btn.onclick = () => { ui.modalIssueId = btn.dataset.manageIssue; render(); };
+        });
+
+        document.querySelectorAll('[data-delete-issue]').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.deleteIssue;
+            if (!confirm('Delete this issue permanently?')) return;
+            db.issues = db.issues.filter((i) => i.id !== id);
+            db.upvotes = db.upvotes.filter((v) => v.issue_id !== id);
+            db.comments = db.comments.filter((c) => c.issue_id !== id);
+            save();
+            showToast('Issue deleted.', 'info');
+          };
+        });
+
+        document.querySelectorAll('[data-action="close-modal"]').forEach((btn) => {
+          btn.onclick = () => { ui.modalIssueId = null; render(); };
+        });
+
+        const modalForm = document.getElementById('modal-admin-form');
+        if (modalForm) {
+          modalForm.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(modalForm);
+            const idx = db.issues.findIndex((i) => i.id === ui.modalIssueId);
+            if (idx !== -1) {
+              db.issues[idx].status = String(fd.get('status'));
+              db.issues[idx].admin_note = String(fd.get('adminNote') || '').trim() || null;
+              db.issues[idx].updated_at = new Date().toISOString();
+              save();
+              ui.modalIssueId = null;
+              showToast('Issue updated.', 'success');
+            }
+          };
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
